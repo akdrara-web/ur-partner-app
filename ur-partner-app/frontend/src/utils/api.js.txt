@@ -1,0 +1,41 @@
+import axios from 'axios';
+
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+
+const api = axios.create({
+  baseURL: API_URL,
+});
+
+// Add token to requests
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+export const setToken = (token) => {
+  localStorage.setItem('token', token);
+};
+
+export const getToken = () => {
+  return localStorage.getItem('token');
+};
+
+export const authAPI = {
+  login: (email, password) => api.post('/auth/login', { email, password }),
+  register: (userData) => api.post('/auth/register', userData),
+};
+
+export const chatAPI = {
+  sendMessage: (message) => api.post('/chat', { message }),
+};
+
+export const userAPI = {
+  updateProfile: (updates) => api.put('/user/update', updates),
+  getMemories: () => api.get('/user/memories'),
+  setMemory: (key, value) => api.post('/user/memory', { key, value }),
+};
+
+export default api;

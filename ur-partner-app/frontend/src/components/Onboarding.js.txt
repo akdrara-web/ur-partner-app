@@ -1,0 +1,100 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { userAPI } from '../utils/api';
+
+const Onboarding = ({ user }) => {
+  const [formData, setFormData] = useState({
+    gender: '',
+    partner_vibe: ''
+  });
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      await userAPI.updateProfile(formData);
+      // Update local user data
+      const updatedUser = { ...user, ...formData };
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+      window.location.reload(); // Simple way to refresh user state
+    } catch (err) {
+      console.error('Error updating profile:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const vibeOptions = [
+    { value: 'romantic', label: '💕 Romantic', description: 'Loving and affectionate' },
+    { value: 'friendly', label: '👫 Friendly', description: 'Warm and supportive friend' },
+    { value: 'coach', label: '🏆 Coach', description: 'Motivational and guiding' },
+    { value: 'soft', label: '🌙 Soft', description: 'Gentle and comforting' },
+    { value: 'funny', label: '😂 Funny', description: 'Humorous and lighthearted' }
+  ];
+
+  return (
+    <div className="onboarding-container">
+      <div className="onboarding-form">
+        <h2>Welcome to Ur Partner! 👋</h2>
+        <p>Let's personalize your AI companion</p>
+        
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label>Your Gender</label>
+            <select 
+              name="gender" 
+              value={formData.gender} 
+              onChange={handleChange}
+              required
+            >
+              <option value="">Select your gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="non-binary">Non-binary</option>
+              <option value="other">Other</option>
+              <option value="prefer-not-to-say">Prefer not to say</option>
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label>Preferred Partner Vibe</label>
+            <div className="vibe-options">
+              {vibeOptions.map(vibe => (
+                <label key={vibe.value} className="vibe-option">
+                  <input
+                    type="radio"
+                    name="partner_vibe"
+                    value={vibe.value}
+                    checked={formData.partner_vibe === vibe.value}
+                    onChange={handleChange}
+                    required
+                  />
+                  <div className="vibe-content">
+                    <div className="vibe-label">{vibe.label}</div>
+                    <div className="vibe-description">{vibe.description}</div>
+                  </div>
+                </label>
+              ))}
+            </div>
+          </div>
+          
+          <button type="submit" disabled={loading}>
+            {loading ? 'Saving...' : 'Start Chatting!'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default Onboarding;

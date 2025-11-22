@@ -1,0 +1,69 @@
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import Login from './components/Login';
+import Register from './components/Register';
+import Onboarding from './components/Onboarding';
+import Chat from './components/Chat';
+import Header from './components/Header';
+import { getToken } from './utils/api';
+import './styles/App.css';
+
+function App() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const token = getToken();
+    if (token) {
+      // In a real app, verify token with backend
+      const userData = localStorage.getItem('user');
+      if (userData) {
+        setUser(JSON.parse(userData));
+      }
+    }
+    setLoading(false);
+  }, []);
+
+  const handleLogin = (userData) => {
+    setUser(userData);
+    localStorage.setItem('user', JSON.stringify(userData));
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+  };
+
+  if (loading) {
+    return <div className="loading">Loading...</div>;
+  }
+
+  return (
+    <Router>
+      <div className="App">
+        <Header user={user} onLogout={handleLogout} />
+        <Routes>
+          <Route 
+            path="/login" 
+            element={!user ? <Login onLogin={handleLogin} /> : <Navigate to="/" />} 
+          />
+          <Route 
+            path="/register" 
+            element={!user ? <Register onLogin={handleLogin} /> : <Navigate to="/" />} 
+          />
+          <Route 
+            path="/onboarding" 
+            element={user && !user.gender ? <Onboarding user={user} /> : <Navigate to="/" />} 
+          />
+          <Route 
+            path="/" 
+            element={user ? (user.gender ? <Chat user={user} /> : <Navigate to="/onboarding" />) : <Navigate to="/login" />} 
+          />
+        </Routes>
+      </div>
+    </Router>
+  );
+}
+
+export default App;

@@ -1,0 +1,16 @@
+const express = require('express');
+const auth = require('../middleware/auth');
+const router = express.Router();
+
+// For now, we'll create a simple echo response
+// We'll add AI integration later
+router.post('/', auth, (req, res) => {
+  const { message } = req.body;
+  
+  // Simple echo for testing
+  const response = `I received your message: "${message}". This is a test response.`;
+  
+  res.json({ response });
+});
+
+module.exports = router;

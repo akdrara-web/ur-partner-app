@@ -1,0 +1,24 @@
+const db = require('../config/database');
+
+class Memory {
+  static set(userId, key, value, callback) {
+    // First delete existing key, then insert new one
+    const deleteSql = 'DELETE FROM memories WHERE user_id = ? AND key = ?';
+    db.run(deleteSql, [userId, key], (err) => {
+      if (err) return callback(err);
+      
+      const insertSql = 'INSERT INTO memories (user_id, key, value) VALUES (?, ?, ?)';
+      db.run(insertSql, [userId, key, value], callback);
+    });
+  }
+
+  static get(userId, key, callback) {
+    db.get('SELECT value FROM memories WHERE user_id = ? AND key = ?', [userId, key], callback);
+  }
+
+  static getAll(userId, callback) {
+    db.all('SELECT key, value FROM memories WHERE user_id = ?', [userId], callback);
+  }
+}
+
+module.exports = Memory;

@@ -1,0 +1,35 @@
+const express = require('express');
+const auth = require('../middleware/auth');
+const User = require('../models/User');
+const Memory = require('../models/Memory');
+const router = express.Router();
+
+// Update user profile
+router.put('/update', auth, (req, res) => {
+  const { gender, partner_vibe } = req.body;
+  
+  User.updateProfile(req.user.userId, { gender, partner_vibe }, (err) => {
+    if (err) return res.status(500).json({ message: 'Error updating profile' });
+    res.json({ message: 'Profile updated successfully' });
+  });
+});
+
+// Get user memories
+router.get('/memories', auth, (req, res) => {
+  Memory.getAll(req.user.userId, (err, memories) => {
+    if (err) return res.status(500).json({ message: 'Error fetching memories' });
+    res.json({ memories });
+  });
+});
+
+// Set memory
+router.post('/memory', auth, (req, res) => {
+  const { key, value } = req.body;
+  
+  Memory.set(req.user.userId, key, value, (err) => {
+    if (err) return res.status(500).json({ message: 'Error setting memory' });
+    res.json({ message: 'Memory saved' });
+  });
+});
+
+module.exports = router;
